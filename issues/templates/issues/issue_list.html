@@ -1,60 +1,67 @@
 {% extends "base.html" %}
 
-{% block title %}Выдачи — lab_depot{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<h1>Выдачи</h1>
+<!-- Кнопка создания над списком -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>{{ title }}</h1>
+    <a href="{% url 'issues:create' %}" class="btn btn-success">+ Создать выдачу</a>
+</div>
 
-<!-- Фильтрация и сортировка -->
-<form method="get" class="row g-3 mb-4">
-    <div class="col-auto">
-        <select name="status" class="form-select">
-            <option value="">Все статусы</option>
-            <option value="активна" {% if status_filter == 'активна' %}selected{% endif %}>Активна</option>
-            <option value="завершена" {% if status_filter == 'завершена' %}selected{% endif %}>Завершена</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <select name="sort" class="form-select">
-            <option value="date_desc" {% if sort == 'date_desc' %}selected{% endif %}>Сначала новые</option>
-            <option value="date_asc" {% if sort == 'date_asc' %}selected{% endif %}>Сначала старые</option>
-            <option value="eq_name" {% if sort == 'eq_name' %}selected{% endif %}>По названию оборудования</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Применить</button>
-    </div>
+<p>Всего найдено: <strong>{{ total_issues }}</strong></p>
+
+<!-- Форма фильтрации -->
+<form method="get" class="mb-4">
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Применить</button>
+    <a href="{% url 'issues:list' %}" class="btn btn-outline-secondary">Сбросить</a>
 </form>
 
 <ul class="list-group mb-4">
     {% for issue in issues_list %}
-        <li class="list-group-item d-flex justify-content-between">
+        <li class="list-group-item d-flex justify-content-between align-items-center">
             <span>
-                <a href="{% url 'equipment:detail' issue.equipment.inv_num %}">{{ issue.equipment.name }}</a> 
-                → {{ issue.employee.fio }} 
-                (до {{ issue.return_date|date:"d.m.Y" }})
+                <a href="{% url 'issues:detail' issue.pk %}">Выдача №{{ issue.pk }}</a>
+                — {{ issue.equipment.name }} → {{ issue.employee.fio }}
+                <span class="badge bg-info">{{ issue.get_status_display }}</span>
             </span>
-            {% if issue.status == 'активна' %}
-                <span class="badge bg-success">{{ issue.status }}</span>
-            {% else %}
-                <span class="badge bg-secondary">{{ issue.status }}</span>
-            {% endif %}
+            <div>
+                <!-- Кнопка редактирования -->
+                <a href="{% url 'issues:update' issue.pk %}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                
+                <!-- Кнопка отмены (если выдача активна) -->
+                {% if issue.status == 'active' %}
+                <form method="post" action="{% url 'issues:cancel' issue.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Отменить выдачу?');">Отменить</button>
+                </form>
+                {% endif %}
+            </div>
         </li>
     {% empty %}
         <li class="list-group-item">Ничего не найдено.</li>
     {% endfor %}
 </ul>
 
-<!-- Пагинация -->
-{% if page_obj.has_other_pages %}
-<nav>
+<!-- Пагинация с сохранением фильтров -->
+{% if is_paginated %}
+<nav aria-label="Навигация по страницам">
     <ul class="pagination">
         {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&sort={{ sort }}">Назад</a></li>
+            <li class="page-item">
+                <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Назад</a>
+            </li>
         {% endif %}
-        <li class="page-item disabled"><span class="page-link">Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+        
+        <li class="page-item disabled">
+            <span class="page-link">Стр. {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+        </li>
+        
         {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&sort={{ sort }}">Вперед</a></li>
+            <li class="page-item">
+                <a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Вперед</a>
+            </li>
         {% endif %}
     </ul>
 </nav>

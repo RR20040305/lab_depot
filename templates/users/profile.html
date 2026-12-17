@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Профиль</h2>
+<p><strong>Логин:</strong> {{ user_obj.username }}</p>
+<p><strong>Email:</strong> {{ user_obj.email }}</p>
+<p><strong>Имя:</strong> {{ user_obj.first_name }} {{ user_obj.last_name }}</p>
+
+{% if employee %}
+  <hr>
+  <p><strong>Табельный номер:</strong> {{ employee.emp_id }}</p>
+  <p><strong>ФИО:</strong> {{ employee.fio }}</p>
+  <p><strong>Должность:</strong> {{ employee.position }}</p>
+  <p><strong>Лаборатория:</strong> {{ employee.lab }}</p>
+  <p><a href="{% url 'users:profile_edit' %}" class="btn btn-secondary">Редактировать</a></p>
+{% else %}
+  <p><em>К аккаунту не привязан профиль сотрудника. Обратитесь к администратору.</em></p>
+{% endif %}
+
+<hr>
+<p><a href="{% url 'users:password_change' %}">Сменить пароль</a></p>
+{% endblock %}

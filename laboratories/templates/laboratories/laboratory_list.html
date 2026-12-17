@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Лаборатории — lab_depot{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Лаборатории</h1>
+<!-- Кнопка создания над списком -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ title }}</h1>
+    <a href="{% url 'laboratories:create' %}" class="btn btn-success">+ Создать лабораторию</a>
+</div>
 
-<p class="lead">Всего: {{ laboratories_list|length }}</p>
+<p>Всего: {{ laboratories_list|length }}</p>
 
 <div class="row">
     {% for lab in laboratories_list %}
@@ -17,16 +21,14 @@
                         <strong>Ответственный:</strong> {{ lab.responsible }}<br>
                         <strong>Расположение:</strong> {{ lab.location }}
                     </p>
-                    <a href="{% url 'laboratories:detail' lab.lab_id %}" class="btn btn-primary btn-sm">
-                        Подробнее
-                    </a>
+                    <!-- Кнопки действий -->
+                    <a href="{% url 'laboratories:detail' lab.lab_id %}" class="btn btn-sm btn-primary">Подробнее</a>
+                    <a href="{% url 'laboratories:update' lab.lab_id %}" class="btn btn-sm btn-outline-primary">Редактировать</a>
                 </div>
             </div>
         </div>
     {% empty %}
-        <div class="col-12">
-            <p class="alert alert-info">Лаборатории не найдены.</p>
-        </div>
+        <p>Лаборатории не найдены.</p>
     {% endfor %}
 </div>
 {% endblock %}

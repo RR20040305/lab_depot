@@ -1,39 +1,20 @@
 {% extends "base.html" %}
-
-{% block title %}Выдача — lab_depot{% endblock %}
-
 {% block content %}
-    {% if issue %}
-        <div class="card">
-            <div class="card-body">
-                <h1 class="card-title">Выдача №{{ issue.id }}</h1>
-
-                <p class="card-text">
-                    <strong>Оборудование:</strong>
-                    <a href="{% url 'equipment:detail' issue.inv_num %}">
-                        {{ issue.eq_name }} ({{ issue.inv_num }})
-                    </a>
-                </p>
-                <p class="card-text">
-                    <strong>Сотрудник:</strong>
-                    <a href="{% url 'employees:detail' issue.emp_id %}">
-                        {{ issue.emp_name }}
-                    </a>
-                </p>
-                <p class="card-text">
-                    <strong>Дата возврата:</strong> {{ issue.return_date }}
-                </p>
-                <p class="card-text">
-                    <strong>Статус:</strong>
-                    <span class="badge bg-success">{{ issue.status }}</span>
-                </p>
-            </div>
+<h1>{{ title }}</h1>
+{% if issue %}
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">{{ issue.equipment.name }}</h5>
+            <p class="card-text"><strong>Сотрудник:</strong> {{ issue.employee.fio }}</p>
+            <p class="card-text"><strong>Дата возврата:</strong> {{ issue.return_date|date:"d.m.Y" }}</p>
+            <p class="card-text"><strong>Статус:</strong> {{ issue.get_status_display }}</p>
+            {% if busy_info %}
+                <span class="badge bg-warning">Выдано до {{ busy_info.return_date|date:"d.m.Y" }} ({{ busy_info.employee.fio }})</span>
+            {% else %}
+                <span class="badge bg-success">Доступно</span>
+            {% endif %}
         </div>
-    {% else %}
-        <h1 class="text-danger">Выдача не найдена</h1>
-    {% endif %}
-
-    <a href="{% url 'issues:list' %}" class="btn btn-outline-secondary mt-3">
-        ← к списку выдач
-    </a>
+    </div>
+{% endif %}
+<a href="{% url 'issues:list' %}" class="btn btn-outline-secondary mt-3">← к списку</a>
 {% endblock %}

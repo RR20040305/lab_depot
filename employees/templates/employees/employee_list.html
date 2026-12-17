@@ -1,15 +1,30 @@
 {% extends "base.html" %}
 
-{% block title %}Сотрудники — lab_depot{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<h1>Сотрудники</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ title }}</h1>
+    <a href="{% url 'employees:create' %}" class="btn btn-success">+ Добавить сотрудника</a>
+</div>
 
 <p>Всего: {{ employees_list|length }}</p>
 
 <div class="row">
     {% for emp in employees_list %}
-        {% include "employees/includes/employee_card.html" %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ emp.fio }}</h5>
+                    <p class="card-text">
+                        <strong>Должность:</strong> {{ emp.position }}<br>
+                        <strong>Лаборатория:</strong> {{ emp.lab }}
+                    </p>
+                    <a href="{% url 'employees:detail' emp.emp_id %}" class="btn btn-sm btn-primary">Подробнее</a>
+                    <a href="{% url 'employees:update' emp.emp_id %}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                </div>
+            </div>
+        </div>
     {% empty %}
         <p>Сотрудники не найдены.</p>
     {% endfor %}

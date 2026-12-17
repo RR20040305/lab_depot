@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% block title %}
     {% if equipment %}{{ equipment.name }} — lab_depot{% else %}Оборудование не найдено{% endif %}
 {% endblock %}
@@ -9,12 +8,16 @@
         <div class="card">
             <div class="card-body">
                 <h1 class="card-title">{{ equipment.name }}</h1>
-                <p class="card-text">
-                    <strong>Инвентарный номер:</strong> {{ equipment.inv_num }}
-                </p>
-                <p class="card-text">
-                    <strong>Состояние:</strong> {{ equipment.status }}
-                </p>
+                
+                <!-- ВЫВОД КАРТИНКИ -->
+                {% if equipment.image %}
+                    <img src="{{ equipment.image.url }}" alt="{{ equipment.name }}" class="img-fluid mb-3" style="max-height: 300px;">
+                {% else %}
+                    <p class="text-muted">Изображение не загружено.</p>
+                {% endif %}
+
+                <p class="card-text"><strong>Инвентарный номер:</strong> {{ equipment.inv_num }}</p>
+                <p class="card-text"><strong>Состояние:</strong> {{ equipment.status }}</p>
                 <p class="card-text">
                     <strong>Статус:</strong>
                     {% if busy_info %}
@@ -29,7 +32,5 @@
         <h1 class="text-danger">Оборудование не найдено</h1>
     {% endif %}
 
-    <a href="{% url 'equipment:list' %}" class="btn btn-outline-secondary mt-3">
-        ← к списку оборудования
-    </a>
+    <a href="{% url 'equipment:list' %}" class="btn btn-outline-secondary mt-3">← к списку оборудования</a>
 {% endblock %}

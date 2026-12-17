@@ -1,18 +1,36 @@
-from django.shortcuts import render, get_object_or_404
+from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.urls import reverse_lazy
+from config.utils import DataMixin
 from .models import Laboratory
-from employees.models import Employee
+from .forms import LaboratoryForm
 
-def laboratories(request):
-    # ORM: all() + сортировка из Meta
-    labs = Laboratory.objects.all()
-    return render(request, 'laboratories/laboratory_list.html', {'laboratories_list': labs})
+class LaboratoryListView(DataMixin, ListView):
+    model = Laboratory
+    template_name = 'laboratories/laboratory_list.html'
+    context_object_name = 'laboratories_list'
+    title_page = "Список лабораторий"
 
-def laboratory_detail(request, lab_id):
-    # ORM: get_object_or_404
-    lab = get_object_or_404(Laboratory, pk=lab_id)
-    # ORM: обратная связь related_name="employees"
-    employees_in_lab = lab.employees.all()
-    return render(request, 'laboratories/laboratory_detail.html', {
-        'laboratory': lab,
-        'employees_in_lab': employees_in_lab
-    })
+class LaboratoryDetailView(DataMixin, DetailView):
+    model = Laboratory
+    template_name = 'laboratories/laboratory_detail.html'
+    context_object_name = 'laboratory'
+    pk_url_kwarg = 'lab_id'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return self.get_mixin_context(context, title=f"Лаборатория {self.object.lab_id}")
+
+class LaboratoryCreateView(DataMixin, CreateView):
+    model = Laboratory
+    form_class = LaboratoryForm
+    template_name = 'laboratories/laboratory_form.html'
+    success_url = reverse_lazy('laboratories:list')
+    title_page = "Добавление лаборатории"
+
+class LaboratoryUpdateView(DataMixin, UpdateView):
+    model = Laboratory
+    form_class = LaboratoryForm
+    template_name = 'laboratories/laboratory_form.html'
+    success_url = reverse_lazy('laboratories:list')
+    title_page = "Редактирование лаборатории"
+    pk_url_kwarg = 'lab_id'
